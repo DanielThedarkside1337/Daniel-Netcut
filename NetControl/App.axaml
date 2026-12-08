@@ -1,0 +1,236 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NetControl.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <!-- ── Backdrop: near-black with three soft colour glows behind the glass ── -->
+        <LinearGradientBrush x:Key="AppBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#0C1018" Offset="0"/>
+            <GradientStop Color="#080B11" Offset="0.55"/>
+            <GradientStop Color="#0A0D14" Offset="1"/>
+        </LinearGradientBrush>
+
+        <RadialGradientBrush x:Key="GlowSkyBrush" Center="50%,50%" GradientOrigin="50%,50%" Radius="0.5">
+            <GradientStop Color="#3338BDF8" Offset="0"/>
+            <GradientStop Color="#0038BDF8" Offset="1"/>
+        </RadialGradientBrush>
+        <RadialGradientBrush x:Key="GlowVioletBrush" Center="50%,50%" GradientOrigin="50%,50%" Radius="0.5">
+            <GradientStop Color="#2BA78BFA" Offset="0"/>
+            <GradientStop Color="#00A78BFA" Offset="1"/>
+        </RadialGradientBrush>
+        <RadialGradientBrush x:Key="GlowEmeraldBrush" Center="50%,50%" GradientOrigin="50%,50%" Radius="0.5">
+            <GradientStop Color="#2434D399" Offset="0"/>
+            <GradientStop Color="#0034D399" Offset="1"/>
+        </RadialGradientBrush>
+
+        <!-- ── Glass: one recipe, three strengths of white over the backdrop ── -->
+        <SolidColorBrush x:Key="GlassCardBrush" Color="#0FFFFFFF"/>
+        <SolidColorBrush x:Key="GlassPanelBrush" Color="#0DFFFFFF"/>
+        <SolidColorBrush x:Key="GlassChipBrush" Color="#1AFFFFFF"/>
+        <SolidColorBrush x:Key="GlassChipStrongBrush" Color="#24FFFFFF"/>
+        <SolidColorBrush x:Key="GlassStrokeBrush" Color="#26FFFFFF"/>
+        <SolidColorBrush x:Key="GlassStrokeStrongBrush" Color="#40FFFFFF"/>
+        <SolidColorBrush x:Key="GlassBadgeBrush" Color="#33000000"/>
+        <SolidColorBrush x:Key="RowHoverBrush" Color="#14FFFFFF"/>
+        <SolidColorBrush x:Key="RowSelectedBrush" Color="#2E38BDF8"/>
+
+        <!-- ── Text: white at three opacities, so it sits on the glass ── -->
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F5F9"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B3FFFFFF"/>
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#A3FFFFFF"/>
+
+        <!-- ── Accents: one bright accent for identity, four semantic ones for data ── -->
+        <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#0284C7"/>
+        <SolidColorBrush x:Key="AccentPrimaryHoverBrush" Color="#0EA5E9"/>
+        <SolidColorBrush x:Key="AccentPrimaryPressedBrush" Color="#0369A1"/>
+        <SolidColorBrush x:Key="AccentBrightBrush" Color="#38BDF8"/>
+
+        <SolidColorBrush x:Key="AccentDownBrush" Color="#34D399"/>
+        <SolidColorBrush x:Key="AccentUpBrush" Color="#A78BFA"/>
+        <SolidColorBrush x:Key="AccentWarnBrush" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="AccentWarnGlassBrush" Color="#1FF59E0B"/>
+
+        <SolidColorBrush x:Key="AccentDangerBrush" Color="#EF4444"/>
+        <SolidColorBrush x:Key="AccentDangerHoverBrush" Color="#F87171"/>
+        <SolidColorBrush x:Key="AccentDangerPressedBrush" Color="#DC2626"/>
+
+        <FontFamily x:Key="MonospaceFontFamily">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+
+        <!-- ── Icons: one stroke weight, one size, no emoji ── -->
+        <StreamGeometry x:Key="IconSearch">M 10 2 C 5.58 2 2 5.58 2 10 C 2 14.42 5.58 18 10 18 C 11.85 18 13.55 17.37 14.91 16.32 L 19.29 20.71 C 19.68 21.1 20.32 21.1 20.71 20.71 C 21.1 20.32 21.1 19.68 20.71 19.29 L 16.32 14.91 C 17.37 13.55 18 11.85 18 10 C 18 5.58 14.42 2 10 2 Z M 10 4 C 13.31 4 16 6.69 16 10 C 16 13.31 13.31 16 10 16 C 6.69 16 4 13.31 4 10 C 4 6.69 6.69 4 10 4 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconZap">M 13 2 L 3 14 H 12 L 11 22 L 21 10 H 12 L 13 2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconStopCircle">M 12 2 C 6.48 2 2 6.48 2 12 C 2 17.52 6.48 22 12 22 C 17.52 22 22 17.52 22 12 C 22 6.48 17.52 2 12 2 Z M 9 9 H 15 V 15 H 9 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRadar">M 12 2 C 6.48 2 2 6.48 2 12 C 2 17.52 6.48 22 12 22 C 17.52 22 22 17.52 22 12 C 22 6.48 17.52 2 12 2 Z M 12 4 C 16.42 4 20 7.58 20 12 C 20 16.42 16.42 20 12 20 C 7.58 20 4 16.42 4 12 C 4 7.58 7.58 4 12 4 Z M 12 7 C 9.24 7 7 9.24 7 12 C 7 14.76 9.24 17 12 17 C 14.76 17 17 14.76 17 12 C 17 9.24 14.76 7 12 7 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconAlertTriangle">M 10.29 3.86 L 1.82 18 A 2 2 0 0 0 3.55 21 H 20.45 A 2 2 0 0 0 22.18 18 L 13.71 3.86 A 2 2 0 0 0 10.29 3.86 Z M 12 9 V 13 M 12 17 H 12.01</StreamGeometry>
+        <StreamGeometry x:Key="IconMonitor">M 3 3 C 1.9 3 1 3.9 1 5 V 15 C 1 16.1 1.9 17 3 17 H 10 V 19 H 7 C 6.45 19 6 19.45 6 20 C 6 20.55 6.45 21 7 21 H 17 C 17.55 21 18 20.55 18 20 C 18 19.45 17.55 19 17 19 H 14 V 17 H 21 C 22.1 17 23 16.1 23 15 V 5 C 23 3.9 22.1 3 21 3 H 3 Z M 3 5 H 21 V 15 H 3 V 5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconActivity">M 3 13 H 8 L 10 5 L 14 19 L 16 13 H 21</StreamGeometry>
+        <StreamGeometry x:Key="IconTopology">M 12 2 C 13.66 2 15 3.34 15 5 C 15 6.31 14.16 7.42 13 7.83 V 10 H 19 V 7.83 C 17.84 7.42 17 6.31 17 5 C 17 3.34 18.34 2 20 2 C 21.66 2 23 3.34 23 5 C 23 6.31 22.16 7.42 21 7.83 V 12 H 13 V 15.17 C 14.16 15.58 15 16.69 15 18 C 15 19.66 13.66 21 12 21 C 10.34 21 9 19.66 9 18 C 9 16.69 9.84 15.58 11 15.17 V 12 H 3 V 7.83 C 1.84 7.42 1 6.31 1 5 C 1 3.34 2.34 2 4 2 C 5.66 2 7 3.34 7 5 C 7 6.31 6.16 7.42 5 7.83 V 10 H 11 V 7.83 C 9.84 7.42 9 6.31 9 5 C 9 3.34 10.34 2 12 2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconX">M 18 6 L 6 18 M 6 6 L 18 18</StreamGeometry>
+        <StreamGeometry x:Key="IconShield">M 12 1 L 3 5 V 11 C 3 16.55 6.84 21.74 12 23 C 17.16 21.74 21 16.55 21 11 V 5 L 12 1 Z M 9.5 12 L 11 13.5 L 15 9.5</StreamGeometry>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- ── Glass surfaces ─────────────────────────────────────── -->
+        <Style Selector="Border.glass">
+            <Setter Property="Background" Value="{StaticResource GlassChipBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="BoxShadow" Value="0 18 44 0 #55000000"/>
+        </Style>
+        <Style Selector="Border.inset">
+            <Setter Property="Background" Value="{StaticResource GlassBadgeBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+        </Style>
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="{StaticResource GlassBadgeBrush}"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+        </Style>
+
+        <!-- ── Controls: pill buttons, glass inputs ───────────────── -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{StaticResource AccentPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover">
+            <Setter Property="Background" Value="{StaticResource AccentPrimaryHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.primary:pressed">
+            <Setter Property="Background" Value="{StaticResource AccentPrimaryPressedBrush}"/>
+        </Style>
+
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{StaticResource AccentDangerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.danger:pointerover">
+            <Setter Property="Background" Value="{StaticResource AccentDangerHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.danger:pressed">
+            <Setter Property="Background" Value="{StaticResource AccentDangerPressedBrush}"/>
+        </Style>
+        <Style Selector="Button.danger:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+
+        <!-- Stop state: outlined, reads as "this is running, click to end it" -->
+        <Style Selector="Button.active-stop">
+            <Setter Property="Background" Value="{StaticResource GlassChipStrongBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentDangerHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDangerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover">
+            <Setter Property="Background" Value="{StaticResource GlassChipBrush}"/>
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="{StaticResource GlassChipBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        </Style>
+
+        <Style Selector="NumericUpDown">
+            <Setter Property="Background" Value="{StaticResource GlassBadgeBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="NumericUpDown:disabled">
+            <Setter Property="Opacity" Value="0.4"/>
+        </Style>
+
+        <!-- ── Device table rows ──────────────────────────────────── -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+        <Style Selector="ListBoxItem /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RowHoverBrush}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource RowSelectedBrush}"/>
+        </Style>
+
+        <!-- ── Nav rail: one bright chip marks where you are ───────── -->
+        <Style Selector="ListBoxItem.rail">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail Border.rail-chip">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Background" Value="{StaticResource GlassChipBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail:pointerover Border.rail-chip">
+            <Setter Property="Background" Value="{StaticResource GlassChipStrongBrush}"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail:selected Border.rail-chip">
+            <Setter Property="Background" Value="{StaticResource AccentBrightBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeStrongBrush}"/>
+            <Setter Property="BoxShadow" Value="0 8 22 0 #6638BDF8"/>
+        </Style>
+        <Style Selector="PathIcon.rail-icon">
+            <Setter Property="Foreground" Value="#E0FFFFFF"/>
+        </Style>
+        <Style Selector="ListBoxItem.rail:selected PathIcon.rail-icon">
+            <Setter Property="Foreground" Value="#06141F"/>
+        </Style>
+
+        <Style Selector="CheckBox.spoof-check:checked /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{StaticResource AccentBrightBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrightBrush}"/>
+        </Style>
+        <Style Selector="CheckBox.block-check:checked /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{StaticResource AccentDangerBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDangerBrush}"/>
+        </Style>
+    </Application.Styles>
+</Application>

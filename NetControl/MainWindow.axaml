@@ -1,0 +1,456 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NetControl.MainWindow"
+        Title="Daniel Network"
+        Icon="/Assets/app_icon.ico"
+        Width="1280" Height="760"
+        MinWidth="1120" MinHeight="640"
+        TransparencyLevelHint="Mica, AcrylicBlur, Blur"
+        Background="{StaticResource AppBackdropBrush}">
+
+    <!-- Backdrop plus three soft colour glows: everything above is translucent glass. -->
+    <Grid>
+        <Rectangle Fill="{StaticResource AppBackdropBrush}"/>
+        <Grid IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="760" Height="760" Fill="{StaticResource GlowSkyBrush}"
+                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-260,-300,0,0"/>
+            <Ellipse Width="680" Height="680" Fill="{StaticResource GlowVioletBrush}"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-200,-240"/>
+            <Ellipse Width="460" Height="460" Fill="{StaticResource GlowEmeraldBrush}"
+                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-160,-60,0"/>
+        </Grid>
+
+        <Grid Margin="14" ColumnDefinitions="Auto, *">
+
+            <!-- ── Nav rail: floating glass pill, one bright chip marks the view ── -->
+            <Border Grid.Column="0" Classes="glass" CornerRadius="999" Padding="6"
+                    VerticalAlignment="Center" BoxShadow="0 20 50 0 #66000000">
+                <ListBox Name="RailList" Width="44" Background="Transparent" BorderThickness="0"
+                         SelectionChanged="OnRailSelectionChanged">
+                    <ListBoxItem Classes="rail" IsSelected="True" ToolTip.Tip="Perangkat di jaringan">
+                        <Border Classes="rail-chip" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <PathIcon Classes="rail-icon" Data="{StaticResource IconRadar}" Width="18" Height="18"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ListBoxItem>
+                    <ListBoxItem Classes="rail" ToolTip.Tip="Trafik perangkat">
+                        <Border Classes="rail-chip" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <PathIcon Classes="rail-icon" Data="{StaticResource IconActivity}" Width="18" Height="18"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ListBoxItem>
+                </ListBox>
+            </Border>
+
+            <!-- ── The one glass panel everything lives on ── -->
+            <Border Grid.Column="1" Margin="14,0,0,0" Background="{StaticResource GlassPanelBrush}"
+                    BorderBrush="{StaticResource GlassStrokeBrush}" BorderThickness="1"
+                    CornerRadius="26" Padding="22" BoxShadow="0 30 80 0 #7A000000">
+                <Grid RowDefinitions="Auto, Auto, Auto, *, Auto">
+
+                    <!-- ── Notices ── -->
+                    <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,16">
+                        <Border Name="ElevationWarningBanner"
+                                IsVisible="{Binding IsElevationWarningVisible}"
+                                Background="{StaticResource AccentWarnGlassBrush}"
+                                BorderBrush="{StaticResource GlassStrokeBrush}"
+                                BorderThickness="1" CornerRadius="14" Padding="14,10">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <PathIcon Data="{StaticResource IconAlertTriangle}" Width="14" Height="14"
+                                          Foreground="{StaticResource AccentWarnBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ElevationGuidance}" FontSize="12"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Name="EthicalDisclaimerBanner"
+                                IsVisible="{Binding IsDisclaimerVisible}"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource GlassStrokeBrush}"
+                                BorderThickness="1" CornerRadius="14" Padding="14,8">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Grid.Column="0" Text="Hanya untuk diagnostik jaringan yang sah, uji lab, dan riset. Pengalihan ARP tanpa izin dilarang."
+                                           FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Classes="ghost" Click="OnDismissDisclaimerClick"
+                                        ToolTip.Tip="Tutup" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconX}" Width="10" Height="10"
+                                              Foreground="{StaticResource TextMutedBrush}"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ── Header ── -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto, *, Auto, Auto, Auto" Margin="0,0,0,16">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <Image Source="/Assets/app_icon.png" Width="34" Height="34" VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Daniel Network" FontWeight="SemiBold" FontSize="17"
+                                           LetterSpacing="0.2"
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Pengendali trafik jaringan lokal" FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10"
+                                    VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="Antarmuka" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="{StaticResource TextMutedBrush}"/>
+                            <ComboBox Name="NetInterfacesBox" Width="300" Height="36" FontSize="12"
+                                      VerticalAlignment="Center"
+                                      ToolTip.Tip="Pilih adapter yang tersambung ke jaringan. Nama dan IP-nya ditampilkan.">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Button Grid.Column="3" Name="BtnScan" Classes="primary" Click="OnScanClick"
+                                Margin="0,0,10,0" Height="36" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconSearch}" Width="13" Height="13" Foreground="White"/>
+                                <TextBlock Text="Pindai jaringan" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="4" Name="BtnSpoof" Classes="danger" Click="OnSpoofClick"
+                                Height="36" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Name="SpoofButtonIcon" Data="{StaticResource IconZap}" Width="13" Height="13"
+                                          Foreground="White" VerticalAlignment="Center"/>
+                                <TextBlock Name="SpoofButtonText" Text="Mulai spoof ARP" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- ── Numbers in one container: badge, label, value ── -->
+                    <Border Grid.Row="2" Classes="glass" CornerRadius="16" Padding="18,14" Margin="0,0,0,16">
+                        <Grid ColumnDefinitions="*, *, *, *">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" Margin="0,0,12,0">
+                                <Border Classes="badge" VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconRadar}" Width="16" Height="16"
+                                              Foreground="{StaticResource AccentBrightBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Perangkat" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding TotalDevicesCount}" FontSize="19" FontWeight="SemiBold"
+                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" Margin="0,0,12,0">
+                                <Border Classes="badge" VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconZap}" Width="16" Height="16"
+                                              Foreground="{StaticResource AccentUpBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Diintersepsi" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding SpoofedCount}" FontSize="19" FontWeight="SemiBold"
+                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" Margin="0,0,12,0">
+                                <Border Classes="badge" VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconShield}" Width="16" Height="16"
+                                              Foreground="{StaticResource AccentDangerBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Diblokir" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding BlockedCount}" FontSize="19" FontWeight="SemiBold"
+                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12">
+                                <Border Classes="badge" VerticalAlignment="Center">
+                                    <PathIcon Data="{StaticResource IconTopology}" Width="16" Height="16"
+                                              Foreground="{StaticResource AccentWarnBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Gateway" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding GatewayIpDisplay}" FontSize="19" FontWeight="SemiBold"
+                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource AccentBrightBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- ══ View 1: devices ══════════════════════════════════════ -->
+                    <Grid Grid.Row="3" Name="ViewDevices" RowDefinitions="*, Auto">
+                        <Border Grid.Row="0" Classes="glass" Padding="0" ClipToBounds="True">
+                            <Grid RowDefinitions="Auto, Auto, *">
+                                <Grid Grid.Row="0" ColumnDefinitions="1.05*, 1.25*, 1.9*, 0.95*, 0.95*, 0.85*, 0.45*, 0.45*, 0.8*"
+                                      Height="40">
+                                    <TextBlock Text="Alamat IP" Grid.Column="0" VerticalAlignment="Center" Margin="18,0,8,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"/>
+                                    <TextBlock Text="Alamat MAC" Grid.Column="1" VerticalAlignment="Center" Margin="8,0,8,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"/>
+                                    <TextBlock Text="Perangkat" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,8,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"/>
+                                    <TextBlock Text="Unduh" Grid.Column="3" VerticalAlignment="Center" Margin="8,0,8,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Kecepatan unduh terpantau"/>
+                                    <TextBlock Text="Unggah" Grid.Column="4" VerticalAlignment="Center" Margin="8,0,8,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Kecepatan unggah terpantau"/>
+                                    <TextBlock Text="Batas KB/s" Grid.Column="5" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Batas bandwidth dalam KB/s. 0 berarti tanpa batas. Aktif kalau Spoof dicentang."/>
+                                    <TextBlock Text="Spoof" Grid.Column="6" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Aktifkan pengalihan ARP"/>
+                                    <TextBlock Text="Blokir" Grid.Column="7" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Putus semua trafik perangkat ini"/>
+                                    <TextBlock Text="Terakhir" Grid.Column="8" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               ToolTip.Tip="Berapa lama sejak perangkat ini terakhir terdengar. Yang diam lebih dari 120 detik otomatis hilang."/>
+                                </Grid>
+
+                                <Rectangle Grid.Row="1" Fill="{StaticResource GlassStrokeBrush}" Height="1"/>
+
+                                <Grid Grid.Row="2">
+                                    <StackPanel Name="EmptyStatePanel" Spacing="10" Margin="0,56"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                IsVisible="{Binding HasNoDevices}">
+                                        <PathIcon Data="{StaticResource IconRadar}" Width="26" Height="26"
+                                                  Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Belum ada perangkat" FontSize="14"
+                                                   Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Pilih antarmuka lalu klik Pindai jaringan."
+                                                   FontSize="12" Foreground="{StaticResource TextMutedBrush}"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <ListBox Name="PcListBox" Background="Transparent" Margin="6,4"
+                                             SelectionChanged="OnPcSelectionChanged"
+                                             IsVisible="{Binding HasDevices}">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="1.05*, 1.25*, 1.9*, 0.95*, 0.95*, 0.85*, 0.45*, 0.45*, 0.8*"
+                                                      MinHeight="38">
+                                                    <TextBlock Grid.Column="0" Text="{Binding IpDisplay}"
+                                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                                               FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}"
+                                                               VerticalAlignment="Center" Margin="14,0,8,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding MacFormatted}"
+                                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" Margin="8,0,8,0"/>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                                                VerticalAlignment="Center" Margin="8,0,8,0">
+                                                        <Border IsVisible="{Binding IsGateway}"
+                                                                Background="{StaticResource GlassChipStrongBrush}"
+                                                                BorderBrush="{StaticResource AccentWarnBrush}"
+                                                                BorderThickness="1" CornerRadius="999" Padding="9,2">
+                                                            <TextBlock Text="Gateway" FontSize="10"
+                                                                       Foreground="{StaticResource AccentWarnBrush}"/>
+                                                        </Border>
+                                                        <Border IsVisible="{Binding IsLocalPc}"
+                                                                Background="{StaticResource GlassChipStrongBrush}"
+                                                                BorderBrush="{StaticResource AccentBrightBrush}"
+                                                                BorderThickness="1" CornerRadius="999" Padding="9,2">
+                                                            <TextBlock Text="Anda" FontSize="10"
+                                                                       Foreground="{StaticResource AccentBrightBrush}"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding DeviceLabel}" FontSize="12.5"
+                                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="3" Text="{Binding DownloadSpeedFormatted}"
+                                                               FontFamily="{StaticResource MonospaceFontFamily}" FontSize="11.5"
+                                                               Foreground="{Binding DownloadTrafficBrushHex}"
+                                                               VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="4" Text="{Binding UploadSpeedFormatted}"
+                                                               FontFamily="{StaticResource MonospaceFontFamily}" FontSize="11.5"
+                                                               Foreground="{Binding UploadTrafficBrushHex}"
+                                                               VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis"/>
+                                                    <NumericUpDown Grid.Column="5" Value="{Binding BandwidthLimitKb}"
+                                                                   IsEnabled="{Binding IsThrottlingEnabled}"
+                                                                   Minimum="0" Maximum="1048576" Increment="64" FormatString="0"
+                                                                   Height="30" FontSize="12" Padding="2,1" Width="88"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   ToolTip.Tip="Batas unduh KB/s. 0 = tanpa batas."/>
+                                                    <CheckBox Grid.Column="6" Classes="spoof-check" IsChecked="{Binding Redirect}"
+                                                              IsEnabled="{Binding CanControl}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              ToolTip.Tip="Alihkan trafik perangkat ini lewat host ini"/>
+                                                    <CheckBox Grid.Column="7" Classes="block-check" IsChecked="{Binding Block}"
+                                                              IsEnabled="{Binding CanControl}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              ToolTip.Tip="Putus semua trafik perangkat ini"/>
+                                                    <TextBlock Grid.Column="8" Text="{Binding LastSeenDisplay}"
+                                                               FontFamily="{StaticResource MonospaceFontFamily}" FontSize="11.5"
+                                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Selected device: endpoints and screen source -->
+                        <Border Grid.Row="1" Classes="glass" Padding="18,16" Margin="0,14,0,0">
+                            <Grid ColumnDefinitions="2*, Auto, 1.05*">
+                                <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,20,0">
+                                    <TextBlock Text="{Binding MonitorHeader}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                        <TextBlock Text="Filter" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                        <ComboBox Name="MonitorFilterBox" Width="116" Height="30" FontSize="12"
+                                                  VerticalAlignment="Center" SelectedIndex="0"
+                                                  SelectionChanged="OnMonitorFilterChanged"
+                                                  ToolTip.Tip="Tampilkan hanya endpoint yang membawa protokol ini.">
+                                            <ComboBoxItem Content="Semua"/>
+                                            <ComboBoxItem Content="TCP"/>
+                                            <ComboBoxItem Content="UDP"/>
+                                            <ComboBoxItem Content="ICMP"/>
+                                            <ComboBoxItem Content="HTTP"/>
+                                            <ComboBoxItem Content="HTTPS"/>
+                                        </ComboBox>
+                                        <TextBlock Text="{Binding MonitorTotalsText}" FontSize="11"
+                                                   FontFamily="{StaticResource MonospaceFontFamily}" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Nama           Endpoint             Aplikasi     Protokol  Data"
+                                               FontSize="11" FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding MonitorDetail}" FontSize="11.5"
+                                               FontFamily="{StaticResource MonospaceFontFamily}"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource GlassStrokeBrush}" Margin="0,0,20,0"/>
+
+                                <StackPanel Grid.Column="2" Spacing="10">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconMonitor}" Width="13" Height="13"
+                                                  Foreground="{StaticResource AccentBrightBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Sumber layar" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ScreenPeerText}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <Button Name="BtnOpenScreen" Classes="primary" Click="OnOpenScreenClick"
+                                            IsEnabled="{Binding HasScreenPeer}" HorizontalAlignment="Left">
+                                        <TextBlock Text="Buka layar perangkat"/>
+                                    </Button>
+                                    <TextBlock Text="{Binding ScreenHint}" FontSize="10.5" TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ══ View 2: traffic ══════════════════════════════════════ -->
+                    <Grid Grid.Row="3" Name="ViewTraffic" ColumnDefinitions="*, *" IsVisible="False">
+                        <Border Grid.Column="0" Classes="glass" Padding="18,16" Margin="0,0,8,0">
+                            <StackPanel Spacing="12" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <TextBlock Text="Kecepatan 60 detik terakhir" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentDownBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Unduh" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentUpBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Unggah" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Border Classes="inset" Padding="8">
+                                    <Canvas Name="SparkCanvas" Width="420" Height="200" HorizontalAlignment="Center">
+                                        <Path Data="{Binding DownloadSparkGeometry}" Stroke="{StaticResource AccentDownBrush}"
+                                              StrokeThickness="1.8"/>
+                                        <Path Data="{Binding UploadSparkGeometry}" Stroke="{StaticResource AccentUpBrush}"
+                                              StrokeThickness="1.8"/>
+                                    </Canvas>
+                                </Border>
+
+                                <TextBlock Text="{Binding MonitorRateText}" FontSize="13"
+                                           FontFamily="{StaticResource MonospaceFontFamily}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Grafik per perangkat: pilih satu baris di menu Perangkat." FontSize="10.5"
+                                           Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Classes="glass" Padding="18,16" Margin="8,0,0,0">
+                            <StackPanel Spacing="12" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <TextBlock Text="Peta koneksi" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentBrightBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="HTTPS" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource AccentWarnBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="HTTP" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Lainnya" FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Border Classes="inset" Padding="8">
+                                    <Canvas Name="ConnectionMapCanvas" Width="420" Height="200" HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <TextBlock Text="{Binding MonitorHeader}" FontSize="13"
+                                           FontFamily="{StaticResource MonospaceFontFamily}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="Titik kiri = perangkat yang dipilih, fan ke kanan = endpoint tersibuk." FontSize="10.5"
+                                           TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- ── Status ── -->
+                    <Grid Grid.Row="4" ColumnDefinitions="Auto, *, Auto" Margin="0,16,0,0">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse Name="StatusDot" Width="8" Height="8"
+                                     Fill="{StaticResource AccentDownBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Name="StatusText" Text="Siap" FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                            <TextBlock Name="LocalIpText" Text="Lokal: —" FontSize="11.5"
+                                       FontFamily="{StaticResource MonospaceFontFamily}"
+                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Name="SubnetText" Text="Subnet: —" FontSize="11.5"
+                                       FontFamily="{StaticResource MonospaceFontFamily}"
+                                       Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

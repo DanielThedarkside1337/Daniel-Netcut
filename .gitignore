@@ -1,0 +1,93 @@
+## --- Build & Compilación .NET ---
+[Bb]in/
+[Oo]bj/
+.config/
+.fake/
+
+## --- Archivos de Salida / Publicación ---
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.app
+*.iso
+*.testsettings
+dist/
+publish_*.sh
+
+## --- IDEs & Editores ---
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Visual Studio (Windows/Mac)
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+## --- Archivos del Sistema Operativo ---
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## --- NetControl Específicos (Logs o Capturas) ---
+*.pcap
+*.cap
+logs/
+temp/
+.env
+.analisis.md
+.analisis.pdf
+
+## --- Python Cache & Bytecode ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+## --- Agentes, Skills, OpenSpec y Kit de Diseño (Solo Local) ---
+.agents/
+.agent/
+_agents/
+_agent/
+.claude/
+.gemini/
+.cursor/
+.windsurf/
+openspec/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+accessibility/
+components/
+content/
+design-systems/
+frameworks/
+scripts/
+taste/
+tokens/
+workflows/
+evals/
+templates/
+iconos/
